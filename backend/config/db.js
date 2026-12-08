@@ -11,6 +11,19 @@ const db = mysql.createPool({
     database: process.env.DB_NAME,
 });
 
+// Every account in the system: landlords, tenants and the admin
+const createUsersTable = `
+    CREATE TABLE IF NOT EXISTS USERS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        FULL_NAME VARCHAR(100) NOT NULL,
+        EMAIL VARCHAR(255) NOT NULL UNIQUE,
+        PASSWORD VARCHAR(255) NOT NULL,
+        ROLE ENUM('landlord', 'tenant', 'admin') NOT NULL DEFAULT 'tenant',
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+`;
+
 module.exports = {
-    db
+    db,
+    createUsersTable
 };
