@@ -1,0 +1,21 @@
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
+
+const app = express();
+
+// Read JSON sent by the frontend and put it in req.body
+app.use(express.json());
+
+// Read cookies sent by the browser and put them in req.cookies
+app.use(cookieParser());
+
+// Only our frontend is allowed to call this API, and it may send its login cookie
+app.use(cors({
+    origin: 'http://127.0.0.1:5500',
+    credentials: true
+}));
+
+module.exports = {
+    app
+};
