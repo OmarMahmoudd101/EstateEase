@@ -23,7 +23,87 @@ const createUsersTable = `
     )
 `;
 
+// Properties listed by landlords
+const createPropertiesTable = `
+    CREATE TABLE IF NOT EXISTS PROPERTIES (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        LANDLORD_ID INT NOT NULL,
+        TITLE VARCHAR(255) NOT NULL,
+        LOCATION VARCHAR(255) NOT NULL,
+        PROPERTY_TYPE ENUM('Apartment', 'House', 'Studio', 'Villa') NOT NULL,
+        PRICE DECIMAL(10, 2) NOT NULL,
+        DESCRIPTION TEXT,
+        IMAGE_URL VARCHAR(500),
+        STATUS ENUM('Available', 'Rented') NOT NULL DEFAULT 'Available',
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (LANDLORD_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    )
+`;
+
+// A tenant asking to rent a property
+const createApplicationsTable=`
+    CREATE TABLE IF NOT EXISTS APPLICATIONS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        PROPERTY_ID INT NOT NULL,
+        TENANT_ID INT NOT NULL,
+        MESSAGE TEXT,
+        STATUS ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (PROPERTY_ID) REFERENCES PROPERTIES(ID) ON DELETE CASCADE,
+        FOREIGN KEY (TENANT_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    )
+`;
+
+// One row per rent payment the tenant owes
+const createRentRecordsTable = `
+    CREATE TABLE IF NOT EXISTS RENT_RECORDS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        PROPERTY_ID INT NOT NULL,
+        TENANT_ID INT NOT NULL,
+        AMOUNT DECIMAL(10,2) NOT NULL,
+        DUE_DATE DATE NOT NULL,
+        PAID_DATE DATE NULL,
+        STATUS ENUM('Pending', 'Paid') NOT NULL DEFAULT 'Pending',
+        FOREIGN KEY (PROPERTY_ID) REFERENCES PROPERTIES(ID) ON DELETE CASCADE,
+        FOREIGN KEY (TENANT_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    )
+`;
+
+// Repair requests sent by tenants
+const createMaintenanceTable = `
+    CREATE TABLE IF NOT EXISTS MAINTENANCE_REQUESTS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        PROPERTY_ID INT NOT NULL,
+        TENANT_ID INT NOT NULL,
+        TITLE VARCHAR(150) NOT NULL,
+        DESCRIPTION TEXT NOT NULL,
+        STATUS ENUM('Pending', 'In Progress', 'Resolved') NOT NULL DEFAULT 'Pending',
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (PROPERTY_ID) REFERENCES PROPERTIES(ID) ON DELETE CASCADE,
+        FOREIGN KEY (TENANT_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    )
+`;
+
+// A record of every listing an admin removes
+const createAdminLogsTable = `
+    CREATE TABLE IF NOT EXISTS ADMIN_LOGS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        ADMIN_ID INT NOT NULL,
+        ACTION VARCHAR(100) NOT NULL,
+        PROPERTY_ID INT,
+        PROPERTY_TITLE VARCHAR(255),
+        REASON VARCHAR(255) NOT NULL,
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (ADMIN_ID) REFERENCES USERS(ID)
+    )
+`;
+
 module.exports = {
     db,
-    createUsersTable
+    createUsersTable,
+    createPropertiesTable,
+    createApplicationsTable,
+    createRentRecordsTable,
+    createMaintenanceTable,
+    createAdminLogsTable
 };

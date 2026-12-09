@@ -2,7 +2,16 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const { app } = require('./index');
-const { db, createUsersTable } = require('./config/db');
+const {
+    db,
+    createUsersTable,
+    createPropertiesTable,
+    createApplicationsTable,
+    createRentRecordsTable,
+    createMaintenanceTable,
+    createAdminLogsTable
+} = require('./config/db');
+
 
 async function startServer() {
     try {
@@ -12,7 +21,12 @@ async function startServer() {
         
         // Create the tables if they don't exist yet
         await db.query(createUsersTable);
-        console.log('USERS table ready.');
+        await db.query(createPropertiesTable);
+        await db.query(createApplicationsTable);
+        await db.query(createRentRecordsTable);
+        await db.query(createMaintenanceTable);
+        await db.query(createAdminLogsTable);
+        console.log('All tables ready.');
 
         app.listen(process.env.PORT, process.env.HOSTNAME, () => {
             console.log(`Server running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
