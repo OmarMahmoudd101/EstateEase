@@ -71,6 +71,48 @@ const registerUser = async (req, res) => {
     }
 };
 
+const loginUser = async (req, res) => {
+    const email = cleanEmail(req.body.email);
+    const password = req.body.password;
+
+    // 1. Both fields are needed
+    if (!email || !password) {
+        return res.status(400).json({ message: 'Please enter your email and password' });
+    }
+
+    try {
+        // 2. Look for the account
+        const user = await findUserByEmail(email);
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        // 3. Compare the typed password with the stored hash
+        const passwordMatches = await bcrypt.compare(password, user.PASSWORD);
+        if (!passwordMatches) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        // 4. Give them a fresh login token
+        const token = createToken(user.ID, user.ROLE);
+        res.cookie('jwt', token, cookieOptions);
+
+        return res.status(200).json({
+            message: 'Logged in',
+            user: {
+                id: user.ID,
+                fullName: user.FULL_NAME,
+                email: user.EMAIL,
+                role: user.ROLE
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Something went wrong, please try again' });
+    }
+};
+
 module.exports = {
-    registerUser
+    registerUser,
+    loginUser
 };
