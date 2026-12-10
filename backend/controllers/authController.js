@@ -7,7 +7,9 @@ const {
     findMissingField
 } = require('../utils/validators');
 const { createToken } = require('../utils/createToken');
-const { findUserByEmail, createUser } = require('../models/userModel');
+const { findUserByEmail, findUserById, createUser } = require('../models/userModel');
+const { createSession, deleteSession } = require('../models/sessionModel');
+const { logSecurityEvent } = require('../models/securityLogModel');
 
 // Settings for the login cookie, used at signup, login and logout
 const cookieOptions = {
@@ -56,9 +58,11 @@ const registerUser = async (req, res) => {
         // 6. Hash the password, then save the user
         const hashedPassword = await bcrypt.hash(password, 12);
         const userId = await createUser(fullName, email, hashedPassword, role);
+        await logSecurityEvent('SIGNUP', userId, email, req.ip);
 
-        // 7. Log them in straight away
-        const token = createToken(userId, role);
+        // 7. Log them in straight away with a new session
+        const sessionId = await createSession(userId);
+        const token = createToken(userId, role, sessionId);
         res.cookie('jwt', token, cookieOptions);
 
         return res.status(201).json({
@@ -84,18 +88,22 @@ const loginUser = async (req, res) => {
         // 2. Look for the account
         const user = await findUserByEmail(email);
         if (!user) {
+            await logSecurityEvent('LOGIN_FAILED', null, email, req.ip);
             return res.status(401).json({ message: 'Invalid email or password' });
         }
 
         // 3. Compare the typed password with the stored hash
         const passwordMatches = await bcrypt.compare(password, user.PASSWORD);
         if (!passwordMatches) {
+            await logSecurityEvent('LOGIN_FAILED', user.ID, email, req.ip);
             return res.status(401).json({ message: 'Invalid email or password' });
         }
 
-        // 4. Give them a fresh login token
-        const token = createToken(user.ID, user.ROLE);
+        // 4. Start a new session and give them a login token for it
+        const sessionId = await createSession(user.ID);
+        const token = createToken(user.ID, user.ROLE, sessionId);
         res.cookie('jwt', token, cookieOptions);
+        await logSecurityEvent('LOGIN_SUCCESS', user.ID, email, req.ip);
 
         return res.status(200).json({
             message: 'Logged in',
@@ -112,7 +120,45 @@ const loginUser = async (req, res) => {
     }
 };
 
+const logoutUser = async (req, res) => {
+    try {
+        // End the session in the database so this token stops working straight away
+        await deleteSession(req.user.sessionId);
+        await logSecurityEvent('LOGOUT', req.user.id, null, req.ip);
+
+        res.clearCookie('jwt', cookieOptions);
+        return res.status(200).json({ message: 'Logged out' });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Something went wrong, please try again' });
+    }
+};
+
+// Tells the frontend who is logged in, so pages can show the right name and menu
+const getMe = async (req, res) => {
+    try {
+        const user = await findUserById(req.user.id);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        return res.status(200).json({
+            user: {
+                id: user.ID,
+                fullName: user.FULL_NAME,
+                email: user.EMAIL,
+                role: user.ROLE
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Something went wrong, please try again' });
+    }
+};
+
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    logoutUser,
+    getMe
 };
