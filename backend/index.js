@@ -5,6 +5,7 @@ const authRouter = require('./routes/authRoutes');
 const propertyRouter = require('./routes/propertyRoutes');
 const applicationRouter = require('./routes/applicationRoutes');
 const rentRouter = require('./routes/rentRoutes');
+const maintenanceRouter = require('./routes/maintenanceRoutes');
 
 const app = express();
 
@@ -28,6 +29,8 @@ app.use('/properties', propertyRouter);
 app.use('/applications', applicationRouter);
 // Rent tracking
 app.use('/rent', rentRouter);
+// Maintenance requests
+app.use('/maintenance', maintenanceRouter); 
 
 module.exports = {
     app
