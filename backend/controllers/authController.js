@@ -17,6 +17,7 @@ const {
 } = require('../models/userModel');
 const { createSession, deleteSession } = require('../models/sessionModel');
 const { logSecurityEvent } = require('../models/securityLogModel');
+const { getFingerprint } = require('../utils/fingerprint');
 
 // Settings for the login cookie, used at signup, login and logout
 const cookieOptions = {
@@ -69,7 +70,7 @@ const registerUser = async (req, res) => {
 
         // 7. Log them in straight away with a new session
         const sessionId = await createSession(userId);
-        const token = createToken(userId, role, sessionId);
+        const token = createToken(userId, role, sessionId, getFingerprint(req));
         res.cookie('jwt', token, cookieOptions);
 
         return res.status(201).json({
@@ -108,7 +109,7 @@ const loginUser = async (req, res) => {
 
         // 4. Start a new session and give them a login token for it
         const sessionId = await createSession(user.ID);
-        const token = createToken(user.ID, user.ROLE, sessionId);
+        const token = createToken(user.ID, user.ROLE, sessionId, getFingerprint(req));
         res.cookie('jwt', token, cookieOptions);
         await logSecurityEvent('LOGIN_SUCCESS', user.ID, email, req.ip);
 
