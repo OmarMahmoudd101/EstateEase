@@ -1,4 +1,4 @@
-const { cleanText } = require('../utils/validators');
+const { cleanText, readId } = require('../utils/validators');
 const {
     getAvailableProperties,
     getPropertyById,
@@ -16,13 +16,6 @@ const preferenceCookieOptions = {
     secure: false,
     sameSite: 'strict',
     maxAge: 30 * 24 * 60 * 60 * 1000
-};
-
-// Turns an ID from the URL into a positive whole number, or null if it isn't one
-const readId = (value) => {
-    const id = Number(value);
-    if (!Number.isInteger(id) || id <= 0) return null;
-    return id;
 };
 
 // Cleans the property form and returns an error message if something is wrong
