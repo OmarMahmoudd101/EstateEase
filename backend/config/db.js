@@ -9,6 +9,8 @@ const db = mysql.createPool({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+    // Return dates as plain text like 2026-11-01 instead of converting them to JavaScript dates
+    dateStrings: true
 });
 
 // Every account in the system: landlords, tenants and the admin
