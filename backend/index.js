@@ -2,6 +2,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const authRouter = require('./routes/authRoutes');
+const propertyRouter = require('./routes/propertyRoutes');
 
 const app = express();
 
@@ -19,6 +20,8 @@ app.use(cors({
 
 // Signup, login and logout
 app.use('/auth', authRouter);
+// Property listings
+app.use('/properties', propertyRouter);
 
 module.exports = {
     app
