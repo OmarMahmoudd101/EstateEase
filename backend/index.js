@@ -4,6 +4,7 @@ const cors = require('cors');
 const authRouter = require('./routes/authRoutes');
 const propertyRouter = require('./routes/propertyRoutes');
 const applicationRouter = require('./routes/applicationRoutes');
+const rentRouter = require('./routes/rentRoutes');
 
 const app = express();
 
@@ -25,6 +26,8 @@ app.use('/auth', authRouter);
 app.use('/properties', propertyRouter);
 // Rental applications
 app.use('/applications', applicationRouter);
+// Rent tracking
+app.use('/rent', rentRouter);
 
 module.exports = {
     app
