@@ -30,10 +30,18 @@ const findMissingField = (fields) => {
     return null;
 };
 
+// Turns an ID from the URL into a positive whole number, or null if it isn't one
+const readId = (value) => {
+    const id = Number(value);
+    if (!Number.isInteger(id) || id <= 0) return null;
+    return id;
+};
+
 module.exports = {
     cleanText,
     cleanEmail,
     isValidEmail,
     isStrongPassword,
-    findMissingField
+    findMissingField,
+    readId
 };
