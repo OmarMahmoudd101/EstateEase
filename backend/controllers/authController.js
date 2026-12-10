@@ -7,7 +7,14 @@ const {
     findMissingField
 } = require('../utils/validators');
 const { createToken } = require('../utils/createToken');
-const { findUserByEmail, findUserById, createUser } = require('../models/userModel');
+const {
+    findUserByEmail,
+    findUserById,
+    createUser,
+    updateUserName,
+    getPasswordHash,
+    updatePassword
+} = require('../models/userModel');
 const { createSession, deleteSession } = require('../models/sessionModel');
 const { logSecurityEvent } = require('../models/securityLogModel');
 
@@ -156,9 +163,64 @@ const getMe = async (req, res) => {
     }
 };
 
+// Lets a logged-in user change their name
+const updateName = async (req, res) => {
+    const fullName = cleanText(req.body.fullName);
+
+    if (!fullName) {
+        return res.status(400).json({ message: 'Please enter your name' });
+    }
+
+    try {
+        await updateUserName(req.user.id, fullName);
+        return res.status(200).json({ message: 'Name updated', fullName });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Something went wrong, please try again' });
+    }
+};
+
+// Lets a logged-in user change their password, after confirming the current one
+const changePassword = async (req, res) => {
+    const currentPassword = req.body.currentPassword;
+    const newPassword = req.body.newPassword;
+
+    // 1. Both passwords are needed, and the new one must be strong
+    if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: 'Please enter your current and new password' });
+    }
+    if (!isStrongPassword(newPassword)) {
+        return res.status(400).json({
+            message: 'Password must be at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol'
+        });
+    }
+
+    try {
+        // 2. Check the current password is right
+        const user = await getPasswordHash(req.user.id);
+        const passwordMatches = await bcrypt.compare(currentPassword, user.PASSWORD);
+        if (!passwordMatches) {
+            await logSecurityEvent('PASSWORD_CHANGE_FAILED', req.user.id, null, req.ip);
+            return res.status(401).json({ message: 'Your current password is incorrect' });
+        }
+
+        // 3. Hash and save the new one
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+        await updatePassword(req.user.id, hashedPassword);
+        await logSecurityEvent('PASSWORD_CHANGED', req.user.id, null, req.ip);
+
+        return res.status(200).json({ message: 'Password changed' });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Something went wrong, please try again' });
+    }
+};
+
 module.exports = {
     registerUser,
     loginUser,
     logoutUser,
-    getMe
+    getMe,
+    updateName,
+    changePassword
 };

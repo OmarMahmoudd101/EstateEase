@@ -27,8 +27,36 @@ const createUser = async (fullName, email, hashedPassword, role) => {
     return result.insertId;
 };
 
+// Changes a user's name
+const updateUserName = async (id, fullName) => {
+    await db.query(
+        'UPDATE USERS SET FULL_NAME = ? WHERE ID = ?',
+        [fullName, id]
+    );
+};
+
+// Gets the stored password hash, used to check the current password before changing it
+const getPasswordHash = async (id) => {
+    const [rows] = await db.query(
+        'SELECT PASSWORD FROM USERS WHERE ID = ?',
+        [id]
+    );
+    return rows[0];
+};
+
+// Saves a new password hash
+const updatePassword = async (id, hashedPassword) => {
+    await db.query(
+        'UPDATE USERS SET PASSWORD = ? WHERE ID = ?',
+        [hashedPassword, id]
+    );
+};
+
 module.exports = {
     findUserByEmail,
     findUserById,
-    createUser
+    createUser,
+    updateUserName,
+    getPasswordHash,
+    updatePassword
 };

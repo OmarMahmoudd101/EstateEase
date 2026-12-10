@@ -3,7 +3,9 @@ const {
     registerUser,
     loginUser,
     logoutUser,
-    getMe
+    getMe,
+    updateName,
+    changePassword
 } = require('../controllers/authController');
 const { loginLimiter } = require('../middlewares/rateLimiter');
 const { requireLogin } = require('../middlewares/authMiddleware');
@@ -21,5 +23,11 @@ authRouter.post('/logout', requireLogin, logoutUser);
 
 // Who is currently logged in
 authRouter.get('/me', requireLogin, getMe);
+
+// Change my name
+authRouter.put('/account', requireLogin, updateName);
+
+// Change my password
+authRouter.put('/password', requireLogin, changePassword);
 
 module.exports = authRouter;
