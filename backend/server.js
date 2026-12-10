@@ -9,7 +9,9 @@ const {
     createApplicationsTable,
     createRentRecordsTable,
     createMaintenanceTable,
-    createAdminLogsTable
+    createAdminLogsTable,
+    createSessionsTable,
+    createSecurityLogsTable
 } = require('./config/db');
 
 
@@ -26,6 +28,8 @@ async function startServer() {
         await db.query(createRentRecordsTable);
         await db.query(createMaintenanceTable);
         await db.query(createAdminLogsTable);
+        await db.query(createSessionsTable);
+        await db.query(createSecurityLogsTable);
         console.log('All tables ready.');
 
         app.listen(process.env.PORT, process.env.HOSTNAME, () => {

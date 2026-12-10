@@ -98,6 +98,29 @@ const createAdminLogsTable = `
     )
 `;
 
+// Active login sessions, one row per login, deleted on logout
+const createSessionsTable = `
+    CREATE TABLE IF NOT EXISTS SESSIONS (
+        ID VARCHAR(36) PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        EXPIRES_AT DATETIME NOT NULL,
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    )
+`;
+
+// Security events like logins, failed logins and logouts
+const createSecurityLogsTable = `
+    CREATE TABLE IF NOT EXISTS SECURITY_LOGS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NULL,
+        EVENT VARCHAR(50) NOT NULL,
+        EMAIL VARCHAR(255),
+        IP_ADDRESS VARCHAR(45),
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE SET NULL
+    )
+`;
 module.exports = {
     db,
     createUsersTable,
@@ -105,5 +128,7 @@ module.exports = {
     createApplicationsTable,
     createRentRecordsTable,
     createMaintenanceTable,
-    createAdminLogsTable
+    createAdminLogsTable,
+    createSessionsTable,
+    createSecurityLogsTable
 };
