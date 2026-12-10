@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { findActiveSession } = require('../models/sessionModel');
+const { getFingerprint } = require('../utils/fingerprint');
+const { logSecurityEvent } = require('../models/securityLogModel');
 
 // Only lets the request through if the token is valid and its session is still active
 const requireLogin = async (req, res, next) => {
@@ -17,6 +19,12 @@ const requireLogin = async (req, res, next) => {
         const session = await findActiveSession(decoded.sessionId);
         if (!session) {
             return res.status(401).json({ message: 'Your session has ended, please log in again' });
+        }
+
+        // The token only works from the same browser, machine and site that logged in
+        if (decoded.fingerprint !== getFingerprint(req)) {
+            await logSecurityEvent('TOKEN_REJECTED', decoded.id, null, req.ip);
+            return res.status(401).json({ message: 'This login cannot be used from here, please log in again' });
         }
 
         req.user = {
