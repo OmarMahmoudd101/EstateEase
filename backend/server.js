@@ -14,6 +14,8 @@ const {
     createSecurityLogsTable
 } = require('./config/db');
 
+const { createAdminIfMissing } = require('./utils/createAdmin');
+
 
 async function startServer() {
     try {
@@ -31,6 +33,9 @@ async function startServer() {
         await db.query(createSessionsTable);
         await db.query(createSecurityLogsTable);
         console.log('All tables ready.');
+
+         // Make sure there is an admin account
+        await createAdminIfMissing();
 
         app.listen(process.env.PORT, process.env.HOSTNAME, () => {
             console.log(`Server running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
