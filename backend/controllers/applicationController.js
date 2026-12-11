@@ -9,6 +9,7 @@ const {
     updateApplicationStatus,
     markPropertyRented
 } = require('../models/applicationModel');
+const { createNotification } = require('../models/notificationModel');
 
 // A tenant applies for an available property
 const applyForProperty = async (req, res) => {
@@ -37,6 +38,10 @@ const applyForProperty = async (req, res) => {
 
         // 3. Save it as Pending
         const applicationId = await createApplication(propertyId, req.user.id, message);
+
+        // 4. Let the landlord know
+        await createNotification(property.LANDLORD_ID, `New application for ${property.TITLE}`);
+
         return res.status(201).json({ message: 'Application sent', id: applicationId });
     } catch (error) {
         console.error(error);
@@ -95,6 +100,10 @@ const decideApplication = async (req, res) => {
         if (status === 'Approved') {
             await markPropertyRented(application.PROPERTY_ID);
         }
+
+        // 4. Let the tenant know, using the property's title so they know which one
+        const property = await getPropertyById(application.PROPERTY_ID);
+        await createNotification(application.TENANT_ID, `Your application for ${property.TITLE} was ${status.toLowerCase()}`);
 
         return res.status(200).json({ message: `Application ${status.toLowerCase()}` });
     } catch (error) {
