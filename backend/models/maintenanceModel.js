@@ -59,10 +59,20 @@ const updateRequestStatus = async (requestId, landlordId, status) => {
     return result.affectedRows;
 };
 
+// One request's tenant and title, used to tell the tenant when the status changes
+const getRequestById = async (requestId) => {
+    const [rows] = await db.query(
+        'SELECT TENANT_ID, TITLE FROM MAINTENANCE_REQUESTS WHERE ID = ?',
+        [requestId]
+    );
+    return rows[0];
+};
+
 module.exports = {
     isRentingProperty,
     createRequest,
     getTenantRequests,
     getLandlordRequests,
-    updateRequestStatus
+    updateRequestStatus,
+    getRequestById
 };

@@ -11,7 +11,8 @@ const {
     createMaintenanceTable,
     createAdminLogsTable,
     createSessionsTable,
-    createSecurityLogsTable
+    createSecurityLogsTable,
+    createNotificationsTable
 } = require('./config/db');
 
 const { createAdminIfMissing } = require('./utils/createAdmin');
@@ -32,6 +33,7 @@ async function startServer() {
         await db.query(createAdminLogsTable);
         await db.query(createSessionsTable);
         await db.query(createSecurityLogsTable);
+        await db.query(createNotificationsTable);
         console.log('All tables ready.');
 
          // Make sure there is an admin account

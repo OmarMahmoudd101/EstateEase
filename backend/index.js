@@ -7,6 +7,7 @@ const applicationRouter = require('./routes/applicationRoutes');
 const rentRouter = require('./routes/rentRoutes');
 const maintenanceRouter = require('./routes/maintenanceRoutes');
 const adminRouter = require('./routes/adminRoutes');
+const notificationRouter = require('./routes/notificationRoutes');
 
 const app = express();
 
@@ -34,6 +35,8 @@ app.use('/rent', rentRouter);
 app.use('/maintenance', maintenanceRouter); 
 // Admin tools
 app.use('/admin', adminRouter);
+// Notifications for the logged-in user
+app.use('/notifications', notificationRouter);
 
 module.exports = {
     app

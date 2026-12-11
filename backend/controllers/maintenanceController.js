@@ -4,8 +4,10 @@ const {
     createRequest,
     getTenantRequests,
     getLandlordRequests,
-    updateRequestStatus
+    updateRequestStatus,
+    getRequestById
 } = require('../models/maintenanceModel');
+const { createNotification } = require('../models/notificationModel');
 
 const allowedStatuses = ['Pending', 'In Progress', 'Resolved'];
 
@@ -76,6 +78,11 @@ const changeRequestStatus = async (req, res) => {
         if (!updated) {
             return res.status(404).json({ message: 'Request not found' });
         }
+
+        // Let the tenant know, using the request's title so they know which one
+        const request = await getRequestById(requestId);
+        await createNotification(request.TENANT_ID, `Your maintenance request "${request.TITLE}" is now ${status}`);
+
         return res.status(200).json({ message: 'Status updated' });
     } catch (error) {
         console.error(error);

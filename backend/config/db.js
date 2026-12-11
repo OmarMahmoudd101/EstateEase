@@ -123,6 +123,19 @@ const createSecurityLogsTable = `
         FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE SET NULL
     )
 `;
+
+// Notifications waiting for a user, like "Your application was approved".
+// The browser asks for unread ones every few seconds
+const createNotificationsTable = `
+    CREATE TABLE IF NOT EXISTS NOTIFICATIONS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        MESSAGE VARCHAR(500) NOT NULL,
+        IS_READ BOOLEAN DEFAULT FALSE,
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    )
+`;
 module.exports = {
     db,
     createUsersTable,
@@ -132,5 +145,6 @@ module.exports = {
     createMaintenanceTable,
     createAdminLogsTable,
     createSessionsTable,
-    createSecurityLogsTable
+    createSecurityLogsTable,
+    createNotificationsTable
 };
