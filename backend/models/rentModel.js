@@ -22,6 +22,15 @@ const createRentRecord = async (propertyId, tenantId, amount, dueDate) => {
     return result.insertId;
 };
 
+// Looks for a rent record for this property with this due date, so the same month can't be added twice
+const findRentByDueDate = async (propertyId, dueDate) => {
+    const [rows] = await db.query(
+        'SELECT ID FROM RENT_RECORDS WHERE PROPERTY_ID = ? AND DUE_DATE = ?',
+        [propertyId, dueDate]
+    );
+    return rows[0];
+};
+
 // Every rent record for a landlord's properties, newest due date first.
 // Unpaid records past their due date are shown as Overdue.
 const getLandlordRent = async (landlordId) => {
@@ -73,6 +82,7 @@ const markRentPaid = async (rentId, landlordId) => {
 module.exports = {
     findApprovedTenant,
     createRentRecord,
+    findRentByDueDate,
     getLandlordRent,
     getTenantRent,
     markRentPaid

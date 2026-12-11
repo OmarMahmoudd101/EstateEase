@@ -2,6 +2,7 @@ const { cleanText, readId } = require('../utils/validators');
 const {
     findApprovedTenant,
     createRentRecord,
+    findRentByDueDate,
     getLandlordRent,
     getTenantRent,
     markRentPaid
@@ -33,6 +34,12 @@ const addRentRecord = async (req, res) => {
         const tenant = await findApprovedTenant(propertyId, req.user.id);
         if (!tenant) {
             return res.status(404).json({ message: 'No approved tenant found for this property' });
+        }
+
+        // The same month can't be added twice for one property
+        const existingRecord = await findRentByDueDate(propertyId, dueDate);
+        if (existingRecord) {
+            return res.status(409).json({ message: 'This property already has a rent record with that due date' });
         }
 
         const rentId = await createRentRecord(propertyId, tenant.TENANT_ID, amount, dueDate);
