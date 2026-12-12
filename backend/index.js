@@ -1,6 +1,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const { generalLimiter } = require('./middlewares/rateLimiter');
 const authRouter = require('./routes/authRoutes');
 const propertyRouter = require('./routes/propertyRoutes');
 const applicationRouter = require('./routes/applicationRoutes');
@@ -23,6 +24,9 @@ app.use(cors({
     origin: 'https://127.0.0.1:5500',
     credentials: true
 }));
+
+// Limit how many requests one IP can send, before any route runs
+app.use(generalLimiter);
 
 // Signup, login and logout
 app.use('/auth', authRouter);
