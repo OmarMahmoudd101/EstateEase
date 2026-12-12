@@ -10,7 +10,7 @@ const {
 
 const propertyTypes = ['Apartment', 'House', 'Studio', 'Villa'];
 
-// Settings for the cookies that remember the last search and the last viewed property
+// Settings for the cookies that remember recent searches and the last viewed property
 const preferenceCookieOptions = {
     httpOnly: true,
     secure: true,
@@ -41,21 +41,31 @@ const readPropertyForm = (body) => {
     return { property, formError };
 };
 
+// Reads the recent searches from the cookie, or an empty list if it's missing or broken
+const readSearchHistory = (req) => {
+    try {
+        const history = JSON.parse(req.cookies.searchHistory || '[]');
+        return Array.isArray(history) ? history.filter((item) => typeof item === 'string') : [];
+    } catch (error) {
+        return [];
+    }
+};
+
 // Anyone can browse available properties, optionally searching by location
 const listProperties = async (req, res) => {
     const location = cleanText(req.query.location);
+    let searchHistory = readSearchHistory(req);
 
     try {
-        // Remember the search so the page can fill it in next time
+        // Puts the new search first, removes it if it was already there, and keeps the latest 3
         if (location) {
-            res.cookie('lastSearch', location, preferenceCookieOptions);
+            const others = searchHistory.filter((item) => item.toLowerCase() !== location.toLowerCase());
+            searchHistory = [location, ...others].slice(0, 3);
+            res.cookie('searchHistory', JSON.stringify(searchHistory), preferenceCookieOptions);
         }
 
         const properties = await getAvailableProperties(location);
-        return res.status(200).json({
-            lastSearch: req.cookies.lastSearch || '',
-            properties
-        });
+        return res.status(200).json({ searchHistory, properties });
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: 'Something went wrong, please try again' });
