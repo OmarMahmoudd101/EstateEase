@@ -50,11 +50,15 @@ const getAdminLogs = async () => {
     return rows;
 };
 
-// The latest 100 security events, newest first
+// The latest 100 security events, newest first. Events saved without an email
+// (like logout) use the email of the user they belong to
 const getSecurityLogs = async () => {
     const [rows] = await db.query(
-        `SELECT * FROM SECURITY_LOGS
-         ORDER BY CREATED_AT DESC
+        `SELECT S.ID, S.EVENT, S.IP_ADDRESS, S.CREATED_AT,
+            COALESCE(S.EMAIL, U.EMAIL) AS EMAIL
+         FROM SECURITY_LOGS S
+         LEFT JOIN USERS U ON S.USER_ID = U.ID
+         ORDER BY S.CREATED_AT DESC
          LIMIT 100`
     );
     return rows;
