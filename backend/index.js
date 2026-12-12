@@ -20,7 +20,7 @@ app.use(cookieParser());
 
 // Only our frontend is allowed to call this API, and it may send its login cookie
 app.use(cors({
-    origin: 'http://127.0.0.1:5500',
+    origin: 'https://127.0.0.1:5500',
     credentials: true
 }));
 
