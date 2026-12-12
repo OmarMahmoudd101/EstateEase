@@ -8,6 +8,7 @@ const rentRouter = require('./routes/rentRoutes');
 const maintenanceRouter = require('./routes/maintenanceRoutes');
 const adminRouter = require('./routes/adminRoutes');
 const notificationRouter = require('./routes/notificationRoutes');
+const countdownRouter = require('./routes/countdownRoutes');
 
 const app = express();
 
@@ -37,6 +38,8 @@ app.use('/maintenance', maintenanceRouter);
 app.use('/admin', adminRouter);
 // Notifications for the logged-in user
 app.use('/notifications', notificationRouter);
+// Countdown to the Avengers: Doomsday release in Egypt
+app.use('/countdown', countdownRouter);
 
 module.exports = {
     app
