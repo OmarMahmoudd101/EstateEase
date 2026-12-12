@@ -13,7 +13,7 @@ const propertyTypes = ['Apartment', 'House', 'Studio', 'Villa'];
 // Settings for the cookies that remember the last search and the last viewed property
 const preferenceCookieOptions = {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: 'strict',
     maxAge: 30 * 24 * 60 * 60 * 1000
 };

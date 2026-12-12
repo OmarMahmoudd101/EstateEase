@@ -1,6 +1,9 @@
 const dotenv = require('dotenv');
 dotenv.config();
 
+const https = require('https');
+const fs = require('fs');
+const path = require('path');
 const { app } = require('./index');
 const {
     db,
@@ -39,8 +42,14 @@ async function startServer() {
          // Make sure there is an admin account
         await createAdminIfMissing();
 
-        app.listen(process.env.PORT, process.env.HOSTNAME, () => {
-            console.log(`Server running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
+        // The self-signed certificate and its private key, made with openssl
+        const httpsOptions = {
+            key: fs.readFileSync(path.join(__dirname, 'certs', 'key.pem')),
+            cert: fs.readFileSync(path.join(__dirname, 'certs', 'cert.pem'))
+        };
+
+        https.createServer(httpsOptions, app).listen(process.env.PORT, process.env.HOSTNAME, () => {
+            console.log(`Server running at https://${process.env.HOSTNAME}:${process.env.PORT}`);
         });
     } catch (error) {
         console.error('Server failed to start:', error.message);

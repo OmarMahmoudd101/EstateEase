@@ -22,7 +22,7 @@ const { getFingerprint } = require('../utils/fingerprint');
 // Settings for the login cookie, used at signup, login and logout
 const cookieOptions = {
     httpOnly: true,
-    secure: false,
+    secure: true,
     sameSite: 'strict',
     maxAge: 60 * 60 * 1000
 };
