@@ -406,6 +406,30 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "End Tenancy",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "https://127.0.0.1:5000/properties/1/end-tenancy",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "properties",
+                "1",
+                "end-tenancy"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -865,6 +889,39 @@
               "path": [
                 "admin",
                 "security-logs"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"reason\": \"Test\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://127.0.0.1:5000/admin/users/1",
+              "protocol": "https",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5000",
+              "path": [
+                "admin",
+                "users",
+                "1"
               ]
             }
           },
