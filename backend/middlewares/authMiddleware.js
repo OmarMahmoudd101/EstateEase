@@ -3,7 +3,8 @@ const { findActiveSession } = require('../models/sessionModel');
 const { getFingerprint } = require('../utils/fingerprint');
 const { logSecurityEvent } = require('../models/securityLogModel');
 
-// Only lets the request through if the token is valid and its session is still active
+// Only lets the request through if the token is valid and its session is still active.
+// Each refusal includes a reason code so the login page can tell the user what happened
 const requireLogin = async (req, res, next) => {
     const token = req.cookies.jwt;
 
@@ -18,13 +19,13 @@ const requireLogin = async (req, res, next) => {
         // The session must still exist in the database, logging out deletes it
         const session = await findActiveSession(decoded.sessionId);
         if (!session) {
-            return res.status(401).json({ message: 'Your session has ended, please log in again' });
+            return res.status(401).json({ message: 'Your session has ended, please log in again', reason: 'ended' });
         }
 
         // The token only works from the same browser, machine and site that logged in
         if (decoded.fingerprint !== getFingerprint(req)) {
             await logSecurityEvent('TOKEN_REJECTED', decoded.id, null, req.ip);
-            return res.status(401).json({ message: 'This login cannot be used from here, please log in again' });
+            return res.status(401).json({ message: 'This login cannot be used from here, please log in again', reason: 'blocked' });
         }
 
         req.user = {
@@ -34,7 +35,7 @@ const requireLogin = async (req, res, next) => {
         };
         next();
     } catch (error) {
-        return res.status(401).json({ message: 'Your session has expired, please log in again' });
+        return res.status(401).json({ message: 'Your session has expired, please log in again', reason: 'expired' });
     }
 };
 
