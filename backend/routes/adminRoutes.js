@@ -1,6 +1,7 @@
 const express = require('express');
 const {
     listUsers,
+    deleteUser,
     listAllProperties,
     removeListing,
     viewAdminLogs,
@@ -14,6 +15,7 @@ const adminRouter = express.Router();
 adminRouter.use(requireLogin, requireRole('admin'));
 
 adminRouter.get('/users', listUsers);
+adminRouter.delete('/users/:id', deleteUser);
 adminRouter.get('/properties', listAllProperties);
 adminRouter.delete('/properties/:id', removeListing);
 adminRouter.get('/logs', viewAdminLogs);

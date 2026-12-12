@@ -10,6 +10,15 @@ const getAllUsers = async () => {
     return rows;
 };
 
+// Deletes a user who isn't an admin. Their properties, applications, rent and requests go with them
+const deleteUserById = async (userId) => {
+    const [result] = await db.query(
+        `DELETE FROM USERS WHERE ID = ? AND ROLE != 'admin'`,
+        [userId]
+    );
+    return result.affectedRows;
+};
+
 // Every property, available or rented, with the landlord's name
 const getAllProperties = async () => {
     const [rows] = await db.query(
@@ -30,12 +39,12 @@ const removePropertyById = async (propertyId) => {
     return result.affectedRows;
 };
 
-// Records an admin action so there's a history of who removed what and why
-const addAdminLog = async (adminId, action, propertyId, propertyTitle, reason) => {
+// Records an admin action, what it was done to (a listing or a user) and why
+const addAdminLog = async (adminId, action, propertyId, targetName, reason) => {
     await db.query(
         `INSERT INTO ADMIN_LOGS (ADMIN_ID, ACTION, PROPERTY_ID, PROPERTY_TITLE, REASON)
          VALUES (?, ?, ?, ?, ?)`,
-        [adminId, action, propertyId, propertyTitle, reason]
+        [adminId, action, propertyId, targetName, reason]
     );
 };
 
@@ -66,6 +75,7 @@ const getSecurityLogs = async () => {
 
 module.exports = {
     getAllUsers,
+    deleteUserById,
     getAllProperties,
     removePropertyById,
     addAdminLog,
