@@ -6,7 +6,8 @@ const {
     getMyProperties,
     addProperty,
     editProperty,
-    removeProperty
+    removeProperty,
+    endPropertyTenancy
 } = require('../controllers/propertyController');
 const { requireLogin, requireRole } = require('../middlewares/authMiddleware');
 
@@ -20,6 +21,7 @@ propertyRouter.get('/last-viewed', getLastViewedProperty);
 propertyRouter.get('/mine', requireLogin, requireRole('landlord'), getMyProperties);
 propertyRouter.post('/', requireLogin, requireRole('landlord'), addProperty);
 propertyRouter.put('/:id', requireLogin, requireRole('landlord'), editProperty);
+propertyRouter.put('/:id/end-tenancy', requireLogin, requireRole('landlord'), endPropertyTenancy);
 propertyRouter.delete('/:id', requireLogin, requireRole('landlord'), removeProperty);
 
 // One property's details

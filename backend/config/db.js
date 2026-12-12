@@ -49,7 +49,7 @@ const createApplicationsTable=`
         PROPERTY_ID INT NOT NULL,
         TENANT_ID INT NOT NULL,
         MESSAGE TEXT,
-        STATUS ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
+        STATUS ENUM('Pending', 'Approved', 'Rejected', 'Ended') NOT NULL DEFAULT 'Pending',
         CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (PROPERTY_ID) REFERENCES PROPERTIES(ID) ON DELETE CASCADE,
         FOREIGN KEY (TENANT_ID) REFERENCES USERS(ID) ON DELETE CASCADE

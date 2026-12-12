@@ -68,11 +68,36 @@ const deleteProperty = async (id, landlordId) => {
     return result.affectedRows;
 };
 
+// The tenant currently renting a property, from their approved application
+const findCurrentTenant = async (propertyId) => {
+    const [rows] = await db.query(
+        `SELECT TENANT_ID FROM APPLICATIONS
+         WHERE PROPERTY_ID = ? AND STATUS = 'Approved'`,
+        [propertyId]
+    );
+    return rows[0];
+};
+
+// Makes a rented property available again and marks the tenant's application as Ended
+const endTenancy = async (propertyId) => {
+    await db.query(
+        `UPDATE PROPERTIES SET STATUS = 'Available' WHERE ID = ?`,
+        [propertyId]
+    );
+    await db.query(
+        `UPDATE APPLICATIONS SET STATUS = 'Ended'
+         WHERE PROPERTY_ID = ? AND STATUS = 'Approved'`,
+        [propertyId]
+    );
+};
+
 module.exports = {
     getAvailableProperties,
     getPropertyById,
     getLandlordProperties,
     createProperty,
     updateProperty,
-    deleteProperty
+    deleteProperty,
+    findCurrentTenant,
+    endTenancy
 };

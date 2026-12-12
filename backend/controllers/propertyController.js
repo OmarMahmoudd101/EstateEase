@@ -5,8 +5,11 @@ const {
     getLandlordProperties,
     createProperty,
     updateProperty,
-    deleteProperty
+    deleteProperty,
+    findCurrentTenant,
+    endTenancy
 } = require('../models/propertyModel');
+const { createNotification } = require('../models/notificationModel');
 
 const propertyTypes = ['Apartment', 'House', 'Studio', 'Villa'];
 
@@ -181,6 +184,37 @@ const removeProperty = async (req, res) => {
     }
 };
 
+// A landlord ends the tenancy on one of their rented properties so it can be rented again
+const endPropertyTenancy = async (req, res) => {
+    const id = readId(req.params.id);
+    if (!id) {
+        return res.status(400).json({ message: 'Invalid property ID' });
+    }
+
+    try {
+        // 1. The property must be this landlord's and currently rented
+        const property = await getPropertyById(id);
+        if (!property || property.LANDLORD_ID !== req.user.id) {
+            return res.status(404).json({ message: 'Property not found' });
+        }
+        if (property.STATUS !== 'Rented') {
+            return res.status(400).json({ message: 'This property is not rented' });
+        }
+
+        // 2. Find the tenant before ending, so they can be told
+        const tenant = await findCurrentTenant(id);
+        await endTenancy(id);
+        if (tenant) {
+            await createNotification(tenant.TENANT_ID, `Your tenancy at ${property.TITLE} has ended`);
+        }
+
+        return res.status(200).json({ message: 'Tenancy ended, the property is available again' });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Something went wrong, please try again' });
+    }
+};
+
 module.exports = {
     listProperties,
     getProperty,
@@ -188,5 +222,6 @@ module.exports = {
     getMyProperties,
     addProperty,
     editProperty,
-    removeProperty
+    removeProperty,
+    endPropertyTenancy
 };
